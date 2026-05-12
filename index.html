@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#06c755" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chat" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.svg" />
+    <link rel="stylesheet" href="styles.css?v=31" />
+    <title>Chat</title>
+  </head>
+  <body>
+    <main class="phone-shell" aria-label="チャット画面">
+      <header class="chat-header">
+        <button class="icon-button" type="button" aria-label="戻る">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19 8.5 12l7-7" /></svg>
+        </button>
+        <div class="chat-title">
+          <input id="friendName" value="相手の名前" aria-label="相手の名前" />
+        </div>
+        <button class="icon-button ghost" type="button" aria-label="検索 デザインのみ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6Z" /><path d="m16 16 5 5" /><path d="M10.8 7.3v4.1l2.7 2" /></svg>
+        </button>
+        <button class="icon-button ghost" type="button" aria-label="電話 デザインのみ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.9v3a2 2 0 0 1-2.3 2 19.1 19.1 0 0 1-8.3-3 18.7 18.7 0 0 1-5.8-5.8 19.1 19.1 0 0 1-3-8.3A2 2 0 0 1 3.1 1.5h3.1a2 2 0 0 1 2 1.7c.2 1.2.5 2.3.9 3.4a2 2 0 0 1-.5 2.1L7.3 10a15.7 15.7 0 0 0 6.7 6.7l1.3-1.3a2 2 0 0 1 2.1-.5c1.1.4 2.2.7 3.4.9a2 2 0 0 1 1.7 2Z" /></svg>
+        </button>
+        <button class="icon-button ghost calendar-button" type="button" aria-label="カレンダー デザインのみ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v15H4V5a1 1 0 0 1 1-1Z" /><path d="M8 2v4M16 2v4M4 8h16" /></svg>
+          <span aria-hidden="true">31</span>
+        </button>
+        <button id="menuButton" class="icon-button ghost" type="button" aria-label="メニュー">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <div id="speakerMenu" class="speaker-menu" hidden>
+          <button type="button" data-speaker="me">自分</button>
+          <button type="button" data-speaker="friend">相手</button>
+          <button type="button" data-speaker="call">電話カード</button>
+          <button type="button" data-speaker="date">日付</button>
+          <button type="button" data-speaker="delete">削除</button>
+          <button type="button" data-speaker="settings">表示調整</button>
+        </div>
+      </header>
+
+      <section id="displaySettings" class="display-settings" hidden aria-label="表示調整" role="dialog" aria-modal="true">
+        <div class="settings-panel">
+          <div class="settings-head">
+            <strong>表示調整</strong>
+            <button id="closeDisplaySettings" class="settings-close" type="button" aria-label="閉じる">×</button>
+          </div>
+          <div class="settings-row">
+            <label for="bubbleFontSize">文字サイズ</label>
+            <div class="number-control">
+              <button type="button" data-adjust-target="bubbleFontSize" data-adjust-step="-1" aria-label="文字サイズを小さく">−</button>
+              <input id="bubbleFontSize" type="number" min="10" max="18" step="1" inputmode="numeric" />
+              <button type="button" data-adjust-target="bubbleFontSize" data-adjust-step="1" aria-label="文字サイズを大きく">＋</button>
+            </div>
+            <output id="bubbleFontSizeValue"></output>
+          </div>
+          <div class="settings-row">
+            <label for="avatarSize">アイコンサイズ</label>
+            <div class="number-control">
+              <button type="button" data-adjust-target="avatarSize" data-adjust-step="-1" aria-label="アイコンサイズを小さく">−</button>
+              <input id="avatarSize" type="number" min="16" max="42" step="1" inputmode="numeric" />
+              <button type="button" data-adjust-target="avatarSize" data-adjust-step="1" aria-label="アイコンサイズを大きく">＋</button>
+            </div>
+            <output id="avatarSizeValue"></output>
+          </div>
+          <div class="settings-row color-row">
+            <label for="meBubbleColor">自分の色</label>
+            <input id="meBubbleColor" type="color" />
+            <label for="friendBubbleColor">相手の色</label>
+            <input id="friendBubbleColor" type="color" />
+          </div>
+        </div>
+      </section>
+
+      <section class="chat-scroll" id="chatScroll" aria-live="polite">
+        <div class="date-row">
+          <input id="dateLabel" value="5月9日(土)" aria-label="月・日・曜日" />
+        </div>
+        <div id="messageList" class="message-list"></div>
+      </section>
+
+      <footer class="composer">
+        <div class="composer-tools" aria-label="デザインのみの機能">
+          <button type="button" class="mini-button plus-button" aria-label="追加 デザインのみ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" /></svg>
+          </button>
+          <button type="button" class="mini-button" aria-label="カメラ デザインのみ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><path d="M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" /></svg>
+          </button>
+          <button type="button" class="mini-button" aria-label="画像 デザインのみ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="m4 16 4-4 4 4 3-3 5 5" /></svg>
+          </button>
+        </div>
+        <div class="entry-panel">
+          <textarea id="messageText" rows="1" placeholder="Aa" aria-label="トークを入力"></textarea>
+          <div class="input-icons" aria-label="デザインのみの機能">
+            <button type="button" class="input-icon-button" aria-label="スタンプ デザインのみ">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4c4.1 0 7.1 2.9 7.1 7.1 0 4.4-3.1 7.7-7.1 7.7s-7.1-3.3-7.1-7.7c0-4.2 3-7.1 7.1-7.1Z" /><path d="M14.8 3.1 12.4 4.4" /><path d="M9.4 10.1v2.1M14.6 10.1v2.1" /></svg>
+            </button>
+            <button type="button" class="input-icon-button" aria-label="顔 デザインのみ">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" /><path d="M8.8 10.1h.01M15.2 10.1h.01" /><path d="M8.6 14.4c.8 1.2 2 1.9 3.4 1.9s2.6-.7 3.4-1.9" /></svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="mini-button mic-button" aria-label="音声 デザインのみ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><path d="M12 19v3" /></svg>
+        </button>
+      </footer>
+
+      <section id="mobileKeyboard" class="mobile-keyboard" hidden aria-label="スマホ用文字入力">
+        <div class="kana-grid">
+          <button type="button" data-kana="あいうえお">あ</button>
+          <button type="button" data-kana="かきくけこ">か</button>
+          <button type="button" data-kana="さしすせそ">さ</button>
+          <button type="button" data-kana="たちつてと">た</button>
+          <button type="button" data-kana="なにぬねの">な</button>
+          <button type="button" data-kana="はひふへほ">は</button>
+          <button type="button" data-kana="まみむめも">ま</button>
+          <button type="button" data-kana="やゆよ">や</button>
+          <button type="button" data-kana="らりるれろ">ら</button>
+        </div>
+        <div class="keyboard-actions">
+          <button type="button" data-key-action="space">空白</button>
+          <button type="button" data-key-action="delete">削除</button>
+          <button type="button" data-key-action="send">追加</button>
+          <button type="button" data-key-action="close">閉じる</button>
+        </div>
+      </section>
+    </main>
+
+    <input id="avatarFile" type="file" accept="image/*" hidden />
+    <script src="app.js?v=12"></script>
+  </body>
+</html>
+
